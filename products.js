@@ -7,6 +7,6 @@ window.TOUSILK_CONFIG = {
   products: [
     {id:'scarf-01',name:'The Sienna',subtitle:'Warm tones, timeless mood',price:399,material:'Material: verifieras före lansering',size:'Storlek: lägg till',image:'assets/scarf-sienna.svg',badge:'THE FIRST EDIT',stock:5,paymentLink:''},
     {id:'scarf-02',name:'The Celeste',subtitle:'A little softness for every day',price:399,material:'Material: verifieras före lansering',size:'Storlek: lägg till',image:'assets/scarf-celeste.svg',badge:'NEW',stock:5,paymentLink:''},
-    {id:'scarf-03',name:'The Margot',subtitle:'A playful touch of elegance',price:399,material:'Material: verifieras före lansering',size:'Storlek: lägg till',image:'assets/scarf-margot.svg',badge:'NEW',stock:5,paymentLink:''}
+    {id:'scarf-03',name:'Soft Tulip',subtitle:'A playful touch of elegance',price:399,material:'Material: verifieras före lansering',size:'Storlek: lägg till',image:'assets/soft-tulip-knotted.webp',secondaryImage:'assets/soft-tulip-flat.webp',badge:'NEW',stock:5,paymentLink:''}
   ]
 };
