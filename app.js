@@ -7,7 +7,15 @@ function showCartStatus(message = '', tone = '') {
   status.textContent = message;
 }
 const save=()=>{localStorage.setItem(key,JSON.stringify(cart));renderCart();showCartStatus()};
-function renderProducts(){ $('#product-grid').innerHTML=products.map(p=>`<article class="product-card"><div class="product-image"><span class="product-badge">${p.badge}</span><img src="${p.image}" alt="${p.name}" loading="lazy"/>${p.secondaryImage?`<button type="button" class="product-image-toggle" data-image-toggle="${p.id}" aria-pressed="false">Scarf laid flat</button>`: ''}<button class="quick-add" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag +'}</button></div><div class="product-details"><div><h3>${p.name}</h3><p>${p.subtitle}</p><small>${p.material} · ${p.size}</small></div><strong>${money(p.price)}</strong></div></article>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const p=products.find(x=>x.id===b.dataset.add);const quantity = cart[p.id] || 0;
+function renderProductImage(product) {
+  const primary = `<img src="${product.image}" alt="${product.name}" loading="lazy">`;
+  if (!product.secondaryImage) return primary;
+  return `<button type="button" class="product-gallery-trigger" data-gallery="${product.id}" aria-label="Visa bilder på ${product.name}" aria-haspopup="dialog">
+    ${primary}
+    <img class="product-image-secondary" src="${product.secondaryImage}" alt="" loading="lazy">
+  </button>`;
+}
+function renderProducts(){ $('#product-grid').innerHTML=products.map(p=>`<article class="product-card"><div class="product-image"><span class="product-badge">${p.badge}</span>${renderProductImage(p)}<button class="quick-add" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag +'}</button></div><div class="product-details"><div><h3>${p.name}</h3><p>${p.subtitle}</p><small>${p.material} · ${p.size}</small></div><strong>${money(p.price)}</strong></div></article>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const p=products.find(x=>x.id===b.dataset.add);const quantity = cart[p.id] || 0;
   openCart();
   if (quantity >= p.stock) {
     showCartStatus('Du har redan lagt till alla tillgängliga exemplar.', 'warning');
@@ -22,13 +30,47 @@ function closeCart(){showCartStatus();$('#cart-backdrop').hidden=true;$('#cart-d
 $('#cart-toggle').onclick=openCart;$('#cart-close').onclick=closeCart;$('#cart-backdrop').onclick=closeCart;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 $('#checkout').onclick=()=>{const selected=products.filter(p=>cart[p.id]>0);if(!selected.length)return;const p=selected[0];if(!p.paymentLink){showCartStatus('Kassan är inte tillgänglig just nu.', 'error');return}if(selected.length>1||cart[p.id]>1){alert('Den här startversionen använder Stripe Payment Links: varje sjal köps separat. För en gemensam kassa behöver vi koppla på Shopify eller en Stripe-serverintegration.')}window.open(p.paymentLink,'_blank','noopener,noreferrer')};
 $('#instagram-link').href=config.instagram;$('#instagram-footer').href=config.instagram;$('#year').textContent=new Date().getFullYear();renderProducts();renderCart();
-document.querySelectorAll('[data-image-toggle]').forEach(button => {
-  const product = products.find(item => item.id === button.dataset.imageToggle);
-  const image = button.parentElement.querySelector('img');
-  button.addEventListener('click', () => {
-    const showSecondary = button.getAttribute('aria-pressed') === 'false';
-    image.src = showSecondary ? product.secondaryImage : product.image;
-    image.alt = showSecondary ? `${product.name}, laid flat` : `${product.name}, knotted`;
-    button.setAttribute('aria-pressed', String(showSecondary));
-  });
+const gallery = $('#product-gallery');
+const galleryImage = $('#gallery-image');
+let galleryProduct;
+let galleryIndex = 0;
+let touchStart;
+
+function showGalleryImage(index) {
+  galleryIndex = (index + 2) % 2;
+  const isFlat = galleryIndex === 1;
+  galleryImage.src = isFlat ? galleryProduct.secondaryImage : galleryProduct.image;
+  galleryImage.alt = `${galleryProduct.name}, ${isFlat ? 'utbredd' : 'knuten'}`;
+  $('#gallery-position').textContent = `${galleryIndex + 1} / 2`;
+}
+
+$('#product-grid').addEventListener('click', event => {
+  const trigger = event.target.closest('[data-gallery]');
+  if (!trigger) return;
+  galleryProduct = products.find(product => product.id === trigger.dataset.gallery);
+  $('#gallery-title').textContent = galleryProduct.name;
+  showGalleryImage(0);
+  gallery.showModal();
 });
+
+$('#gallery-prev').onclick = () => showGalleryImage(galleryIndex - 1);
+$('#gallery-next').onclick = () => showGalleryImage(galleryIndex + 1);
+gallery.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') showGalleryImage(galleryIndex - 1);
+  if (event.key === 'ArrowRight') showGalleryImage(galleryIndex + 1);
+});
+
+galleryImage.addEventListener('touchstart', event => {
+  touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+}, {passive: true});
+galleryImage.addEventListener('touchend', event => {
+  if (!touchStart) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX - touchStart.clientX;
+  const dy = end.clientY - touchStart.clientY;
+  touchStart = undefined;
+  if (!event.touches.length && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    showGalleryImage(galleryIndex + (dx < 0 ? 1 : -1));
+  }
+}, {passive: true});
+galleryImage.addEventListener('touchcancel', () => { touchStart = undefined; });

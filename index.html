@@ -9,4 +9,16 @@
 <section class="newsletter" id="contact"><span class="eyebrow">STAY IN THE LOOP</span><h2>Something lovely<br><em>is coming.</em></h2><p>Follow our journey and discover what's next.</p><a class="button button-dark" id="instagram-link" target="_blank" rel="noopener noreferrer">Find us on Instagram ↗</a></section></main>
 <footer><div class="footer-main"><a href="#top" class="logo">tousilk<span>®</span></a><p>Little luxuries, everyday.</p></div><div class="footer-links"><a href="mailto:hello@tousilk.se">Contact</a><a href="policies.html">Terms & returns</a><a href="policies.html#privacy">Privacy</a><a id="instagram-footer" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div><div class="footer-bottom">© <span id="year"></span> TOUSILK · ALL RIGHTS RESERVED <span>MADE WITH CARE</span></div></footer>
 <div id="cart-backdrop" class="backdrop" hidden></div><aside id="cart-drawer" class="drawer" aria-label="Varukorg" aria-hidden="true"><div class="drawer-head"><h2>Your bag <span id="drawer-count">(0)</span></h2><button id="cart-close" aria-label="Stäng">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><strong id="cart-total">0 kr</strong></div><p>Frakt beräknas vid beställning.</p><button id="checkout" class="button button-dark checkout">Continue to checkout ↗</button><div id="cart-status" class="cart-status" role="status" aria-atomic="true"></div><small id="checkout-note">Betalning aktiveras när ni lagt in era Stripe-betalningslänkar.</small></div></aside>
+<dialog id="product-gallery" class="product-gallery" aria-labelledby="gallery-title">
+  <div class="gallery-heading">
+    <h2 id="gallery-title"></h2>
+    <form method="dialog"><button type="submit" class="gallery-control" aria-label="Stäng bildgalleriet" autofocus>×</button></form>
+  </div>
+  <img id="gallery-image" alt="">
+  <div class="gallery-nav">
+    <button id="gallery-prev" type="button" class="gallery-control" aria-label="Föregående bild">←</button>
+    <span id="gallery-position" aria-live="polite"></span>
+    <button id="gallery-next" type="button" class="gallery-control" aria-label="Nästa bild">→</button>
+  </div>
+</dialog>
 <script src="products.js"></script><script src="app.js"></script></body></html>
